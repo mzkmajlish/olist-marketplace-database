@@ -4,6 +4,8 @@ A 12-table MySQL database built from Olist's 99,441 public orders (Brazil, 2016 
 
 The short answer is late deliveries. The 6.8% of delivered orders that miss their promised date average 2.27 stars, against 4.29 for orders that arrive on time.
 
+I picked Olist because the data is real. Every order is time-stamped from purchase to delivery and 99% of them have a customer review, so late deliveries can be tied straight to ratings. It also comes as flat files with no keys, so the database had to be designed before anything could be queried.
+
 ![Entity relationship diagram](erd/ERD.png)
 
 ## What it does
