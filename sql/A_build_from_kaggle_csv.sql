@@ -2,10 +2,11 @@
    OMIS 3730 Final Project | Olist Marketplace Database
    Appendix script A: build the database from the original Kaggle CSVs
 
-   You do NOT need this script to run the project. Scripts 01 and 02
-   already create and fill the database. This script documents, in SQL,
-   exactly how the raw Olist files were checked and normalized, so every
-   design decision in the report can be reproduced.
+   In this repo, this script fills the database. (The submission also
+   had 02_load_data.sql, a 75 MB file of INSERT statements that is not
+   included here.) It also documents, in SQL, exactly how the raw Olist
+   files were checked and normalized, so every design decision in the
+   report can be reproduced.
 
    What it does
      Part 1  lands the 8 raw CSV files in a staging database, as-is

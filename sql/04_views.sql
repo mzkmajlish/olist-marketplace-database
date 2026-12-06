@@ -2,7 +2,7 @@
    OMIS 3730 Final Project | Olist Marketplace Database
    Script 04 of 06: Analysis views
 
-   Run AFTER scripts 01 and 02.
+   Run AFTER scripts 01 and A (the data load).
    Views save a query under a name so the business questions in script
    05 can reuse the same, consistent definitions (what counts as late,
    what counts as a sale, how an order's review score is measured).

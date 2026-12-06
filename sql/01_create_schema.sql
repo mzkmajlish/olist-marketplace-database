@@ -290,4 +290,4 @@ CREATE TABLE order_reviews (
         ON UPDATE CASCADE ON DELETE CASCADE
 ) COMMENT = 'Links orders and reviews (order x review)';
 
-/* Done. Next: run 02_load_data.sql to populate the tables. */
+/* Done. Next: run A_build_from_kaggle_csv.sql to fill the tables from the Kaggle files. */

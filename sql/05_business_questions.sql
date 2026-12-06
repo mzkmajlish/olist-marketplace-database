@@ -2,7 +2,7 @@
    OMIS 3730 Final Project | Olist Marketplace Database
    Script 05 of 06: Business questions answered with SQL
 
-   Run AFTER scripts 01, 02 and 04 (the views).
+   Run AFTER scripts 01, A (the data load) and 04 (the views).
    Each block follows the course framework:
        Business problem > Right question > SQL analysis > Insight > Action
    The insight and action for each question are written up in the report;

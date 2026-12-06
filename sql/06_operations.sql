@@ -2,7 +2,7 @@
    OMIS 3730 Final Project | Olist Marketplace Database
    Script 06 of 06: Putting the database to work
 
-   Run LAST, after scripts 01 to 05.
+   Run LAST, after scripts 01, A, 03, 04 and 05.
    The recommendations ask Olist to manage to the delivery promise every
    week. This script builds what that needs inside MySQL itself:
 

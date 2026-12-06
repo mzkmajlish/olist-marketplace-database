@@ -2,8 +2,8 @@
    OMIS 3730 Final Project | Olist Marketplace Database
    Script 03 of 06: Data quality and integrity checks
 
-   Run AFTER scripts 01 and 02. It changes nothing: every test that
-   tries to write is rolled back.
+   Run AFTER scripts 01 and A (the data load). It changes nothing:
+   every test that tries to write is rolled back.
 
    Part 1  row counts against the expected totals (PASS / FAIL)
    Part 2  referential integrity, re-checked with anti-joins

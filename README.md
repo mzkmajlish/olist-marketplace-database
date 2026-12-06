@@ -22,18 +22,22 @@ The short answer is late deliveries. The 6.8% of delivered orders that miss thei
 - Only 3.0% of customers ever ordered a second time, and a five-star first order barely changes that.
 - Taking out late deliveries would lift the average rating from 4.16 to 4.29.
 
+![Monthly sales from January 2017 to August 2018](images/sales_by_month.png)
+
+![Average review score by how many days early or late the order arrived](images/ratings_by_delivery_timing.png)
+
 The [report (PDF)](docs/Olist_Marketplace_Database_Report.pdf) walks through the design, the normalization, the key queries and the recommendations. The [slides (PDF)](docs/Keeping_the_Delivery_Promise_Slides.pdf) are the presentation version.
 
 ## Running it
 
-Tested on MySQL Server 8.0.46. Any MySQL 8.0 server should work.
+Tested end to end on MySQL Server 8.0.46, starting from the raw Kaggle files. Any MySQL 8.0 server should work.
 
-1. Download the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) from Kaggle and unzip it into one folder.
+1. Download the [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) from Kaggle and unzip it into one folder. Use the files as they come: if Excel opens and re-saves them, it strips the leading zeros from the zip codes and the load stops on a CHECK rule.
 2. Run `sql/01_create_schema.sql`.
 3. In `sql/A_build_from_kaggle_csv.sql`, replace every `C:/olist/` with your folder (forward slashes, even on Windows). Turn on `local_infile` with `SET GLOBAL local_infile = 1;`, and in MySQL Workbench add `OPT_LOCAL_INFILE=1` under Edit Connection > Advanced > Others. Then run the script. It loads the raw files, tests the functional dependencies behind the design and fills the 12 tables.
 4. Run `03_data_quality_checks.sql`, `04_views.sql`, `05_business_questions.sql` and `06_operations.sql`, in that order.
 
-The `results` folder has the output of scripts 03, 05 and 06 to compare against. Script 06 creates two roles, so run it as root or another account that can CREATE ROLE. It doesn't create any user accounts or passwords. If a long query drops with error 2013 in Workbench, raise Edit > Preferences > SQL Editor > DBMS connection read timeout to 600 seconds.
+Scripts 03, 05 and 06 should match the files in `results` line for line. The one exception is the row estimate on the full table scan EXPLAIN in script 06, which MySQL works out again on every run. Script 06 creates two roles, so run it as root or another account that can CREATE ROLE. It doesn't create any user accounts or passwords. If a long query drops with error 2013 in Workbench, raise Edit > Preferences > SQL Editor > DBMS connection read timeout to 600 seconds.
 
 ## What's in here
 
@@ -47,11 +51,12 @@ The `results` folder has the output of scripts 03, 05 and 06 to compare against.
 | `sql/06_operations.sql` | Hand-off triggers, the status audit log, the weekly report procedure `sp_delivery_report`, an index checked with EXPLAIN, two roles, five rolled-back tests and the data dictionary |
 | `erd/` | The entity relationship diagram in crow's foot notation, as PNG and SVG |
 | `results/` | Saved output of scripts 03, 05 and 06 |
+| `images/` | Two charts from the slides, used in this README |
 | `docs/` | The written report and the slides |
 
 ## Data
 
-Olist, Brazilian E-Commerce Public Dataset by Olist, on Kaggle under CC BY-NC-SA 4.0. Postal code ranges by state come from Correios (as listed by Mercos) and regions from IBGE. The full data load script we submitted (`02_load_data.sql`) is 75 MB, so it isn't in this repo; script A rebuilds the data from the Kaggle files instead.
+Olist, Brazilian E-Commerce Public Dataset by Olist, on Kaggle under CC BY-NC-SA 4.0. Postal code ranges by state come from Correios (as listed by Mercos) and regions from IBGE. The original load script, `02_load_data.sql`, is 75 MB of INSERT statements, so it isn't in this repo, which is why the numbering goes from 01 to 03. Script A rebuilds the same 750,716 rows from the Kaggle files.
 
 ## Team
 
