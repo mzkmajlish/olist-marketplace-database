@@ -1,0 +1,60 @@
++---------------+---------------+-------------+--------+
+| table_name    | expected_rows | actual_rows | result |
++---------------+---------------+-------------+--------+
+| states        |            27 |          27 | PASS   |
+| zip_prefixes  |         15078 |       15078 | PASS   |
+| customers     |         96096 |       96096 | PASS   |
+| sellers       |          3095 |        3095 | PASS   |
+| categories    |            73 |          73 | PASS   |
+| products      |         32951 |       32951 | PASS   |
+| orders        |         99441 |       99441 | PASS   |
+| shipments     |        100010 |      100010 | PASS   |
+| order_lines   |        102425 |      102425 | PASS   |
+| payments      |        103886 |      103886 | PASS   |
+| reviews       |         98410 |       98410 | PASS   |
+| order_reviews |         99224 |       99224 | PASS   |
++---------------+---------------+-------------+--------+
++------------+-----------------+-------------------+--------------+
+| units_sold | goods_value_brl | freight_value_brl | payments_brl |
++------------+-----------------+-------------------+--------------+
+|     112650 |     13591643.70 |        2251909.54 |  16008872.12 |
++------------+-----------------+-------------------+--------------+
++------------------------------------+------------+
+| check_name                         | violations |
++------------------------------------+------------+
+| orders without a customer          |          0 |
+| order lines without a shipment     |          0 |
+| order lines without a product      |          0 |
+| shipments without a seller         |          0 |
+| payments without an order          |          0 |
+| review links without a review      |          0 |
+| zip prefixes outside a valid state |          0 |
+| reviews not linked to any order    |          0 |
++------------------------------------+------------+
++----------------------------------------------------------------------+-----------------+
+| quirk                                                                | orders_affected |
++----------------------------------------------------------------------+-----------------+
+| Orders with no order lines (expected 775)                            |             775 |
+| Orders with no payment record (expected 1)                           |               1 |
+| Orders with no review (expected 768)                                 |             768 |
+| Carrier hand-off logged before purchase (expected 166)               |             166 |
+| Delivered before carrier hand-off (expected 23)                      |              23 |
+| Status delivered but no delivery date (expected 8)                   |               8 |
+| Delivery date on a non-delivered order (expected 6)                  |               6 |
+| Payments differ from goods + freight by more than R$1 (expected 249) |             249 |
+| Products with no category (expected 610)                             |             610 |
+| Products with zero recorded weight (expected 4)                      |               4 |
+| Card payments recorded with 0 installments (expected 2)              |               2 |
++----------------------------------------------------------------------+-----------------+
++---------+----------------------------------------+--------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| test_no | rule_tested                            | result | mysql_said                                                                                                                                                                                                                                                  |
++---------+----------------------------------------+--------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|       1 | Review score must be 1 to 5            | PASS   | Check constraint 'chk_reviews_score' is violated.                                                                                                                                                                                                           |
+|       2 | Order needs an existing customer       | PASS   | Cannot add or update a child row: a foreign key constraint fails (`olist_marketplace`.`orders`, CONSTRAINT `fk_orders_customers` FOREIGN KEY (`customer_unique_id`) REFERENCES `customers` (`customer_unique_id`) ON DELETE RESTRICT ON UPDATE CASCADE)     |
+|       3 | Cannot delete a customer with orders   | PASS   | Cannot delete or update a parent row: a foreign key constraint fails (`olist_marketplace`.`orders`, CONSTRAINT `fk_orders_customers` FOREIGN KEY (`customer_unique_id`) REFERENCES `customers` (`customer_unique_id`) ON DELETE RESTRICT ON UPDATE CASCADE) |
+|       4 | Order status must be a known value     | PASS   | Check constraint 'chk_orders_status' is violated.                                                                                                                                                                                                           |
+|       5 | Delivery cannot precede purchase       | PASS   | Check constraint 'chk_orders_delivered' is violated.                                                                                                                                                                                                        |
+|       6 | Order line quantity must be 1 or more  | PASS   | Check constraint 'chk_order_lines_quantity' is violated.                                                                                                                                                                                                    |
+|       7 | No duplicate product within a shipment | PASS   | Duplicate entry '00010242fe8c5a6d1ba2dd792cb16214-48436dade18ac8b2bce089ec2a04120' for key 'order_lines.PRIMARY'                                                                                                                                            |
+|       8 | Zip prefix must be five digits         | PASS   | Check constraint 'chk_zip_prefixes_digits' is violated.                                                                                                                                                                                                     |
++---------+----------------------------------------+--------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+

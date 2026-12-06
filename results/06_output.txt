@@ -1,0 +1,167 @@
++--------------+------------+------------------+-------------+
+| period_start | period_end | delivered_orders | on_time_pct |
++--------------+------------+------------------+-------------+
+| 2018-03-01   | 2018-03-31 |             6824 |        86.9 |
++--------------+------------+------------------+-------------+
++-----------------+------------------+----------+
+| customer_region | delivered_orders | late_pct |
++-----------------+------------------+----------+
+| Northeast       |              591 |     18.1 |
+| South           |             1062 |     14.3 |
+| Southeast       |             4625 |     12.4 |
+| Central-West    |              427 |     12.2 |
+| North           |              119 |     11.8 |
++-----------------+------------------+----------+
++-------------+--------------+-----------+--------------------+----------+
+| seller      | seller_state | shipments | missed_handoff_pct | late_pct |
++-------------+--------------+-----------+--------------------+----------+
+| 88460e8e... | PR           |        56 |               83.9 |     19.6 |
+| 8e6d7754... | SP           |        29 |               69.0 |     20.7 |
+| e9bc59e7... | PR           |        15 |               66.7 |     26.7 |
+| 6973a06f... | SP           |        14 |               64.3 |     57.1 |
+| 79ebd9a6... | PR           |        15 |               53.3 |     13.3 |
+| 710e3548... | PR           |        14 |               50.0 |      0.0 |
+| e62b2d6a... | SP           |        12 |               50.0 |     16.7 |
+| ede0c036... | SP           |        13 |               46.2 |     30.8 |
+| 4c2b2301... | SP           |        31 |               45.2 |     16.1 |
+| 92eb0f42... | SP           |        27 |               37.0 |     22.2 |
++-------------+--------------+-----------+--------------------+----------+
++------------------+
+| step             |
++------------------+
+| Before the index |
++------------------+
++----+-------------+--------+------------+------+---------------+------+---------+------+-------+----------+-------------+
+| id | select_type | table  | partitions | type | possible_keys | key  | key_len | ref  | rows  | filtered | Extra       |
++----+-------------+--------+------------+------+---------------+------+---------+------+-------+----------+-------------+
+|  1 | SIMPLE      | orders | NULL       | ALL  | NULL          | NULL | NULL    | NULL | 98701 |    11.11 | Using where |
++----+-------------+--------+------------+------+---------------+------+---------+------+-------+----------+-------------+
++-----------------+
+| step            |
++-----------------+
+| After the index |
++-----------------+
++----+-------------+--------+------------+-------+-------------------------+-------------------------+---------+------+------+----------+-----------------------+
+| id | select_type | table  | partitions | type  | possible_keys           | key                     | key_len | ref  | rows | filtered | Extra                 |
++----+-------------+--------+------------+-------+-------------------------+-------------------------+---------+------+------+----------+-----------------------+
+|  1 | SIMPLE      | orders | NULL       | range | idx_orders_delivered_ts | idx_orders_delivered_ts | 6       | NULL | 1567 |   100.00 | Using index condition |
++----+-------------+--------+------------+-------+-------------------------+-------------------------+---------+------+------+----------+-----------------------+
++-------------------------------------------------------------------------------+
+| Grants for olist_analyst@%                                                    |
++-------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `olist_analyst`@`%`                                     |
+| GRANT SELECT ON `olist_marketplace`.`v_order_facts` TO `olist_analyst`@`%`    |
+| GRANT SELECT ON `olist_marketplace`.`v_order_review` TO `olist_analyst`@`%`   |
+| GRANT SELECT ON `olist_marketplace`.`v_shipment_facts` TO `olist_analyst`@`%` |
++-------------------------------------------------------------------------------+
++-----------------------------------------------------------------------------------------------+
+| Grants for olist_operations@%                                                                 |
++-----------------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO `olist_operations`@`%`                                                  |
+| GRANT SELECT ON `olist_marketplace`.`order_status_log` TO `olist_operations`@`%`              |
+| GRANT EXECUTE ON PROCEDURE `olist_marketplace`.`sp_delivery_report` TO `olist_operations`@`%` |
++-----------------------------------------------------------------------------------------------+
++---------+---------------------------------------------+------------------------------------------------------+--------+
+| test_no | rule_tested                                 | mysql_said                                           | result |
++---------+---------------------------------------------+------------------------------------------------------+--------+
+|       1 | New order with hand-off before purchase     | Carrier hand-off cannot be earlier than the purchase | PASS   |
+|       2 | Edit that moves hand-off before purchase    | Carrier hand-off cannot be earlier than the purchase | PASS   |
+|       3 | Historical order: other edits still allowed | status updated                                       | PASS   |
+|       4 | Status change is written to the audit log   | 1 log row: delivered to shipped                      | PASS   |
+|       5 | Edit without a status change is not logged  | 0 log rows                                           | PASS   |
++---------+---------------------------------------------+------------------------------------------------------+--------+
++------------------------+------------------+
+| audit_rows_after_tests | test_orders_left |
++------------------------+------------------+
+|                      0 |                0 |
++------------------------+------------------+
++------------------+-------------------------------------------------------------------------------------+
+| table_name       | what_it_holds                                                                       |
++------------------+-------------------------------------------------------------------------------------+
+| states           | Brazil federative units (26 states and the Federal District) with their IBGE region |
+| zip_prefixes     | Postal code prefixes; each prefix lies in exactly one state                         |
+| customers        | Customers, one row per real person                                                  |
+| sellers          | Merchants selling through the Olist marketplace                                     |
+| categories       | Product categories in Portuguese and English                                        |
+| products         | Products listed on Olist                                                            |
+| orders           | Orders, one row per order, with the delivery promise and its time stamps            |
+| shipments        | The part of an order fulfilled by one seller (order x seller)                       |
+| order_lines      | One row per product per shipment (shipment x product)                               |
+| payments         | Payments; weak entity identified by order_id plus payment_sequential                |
+| reviews          | Customer satisfaction reviews, one row per review                                   |
+| order_reviews    | Links orders and reviews (order x review)                                           |
+| order_status_log | Audit log of order status changes, written by trg_orders_status_log                 |
++------------------+-------------------------------------------------------------------------------------+
++------------------+--------------------------+-------------------+----------+---------------------+--------------------------------------------------------------------------+
+| table_name       | column_name              | data_type         | nullable | key_role            | description                                                              |
++------------------+--------------------------+-------------------+----------+---------------------+--------------------------------------------------------------------------+
+| states           | state_code               | char(2)           | no       | PK                  | Two-letter state code, e.g. SP                                           |
+| states           | state_name               | varchar(30)       | no       |                     | Full state name, e.g. São Paulo                                         |
+| states           | region                   | varchar(12)       | no       |                     | IBGE macro-region: North, Northeast, Central-West, Southeast or South    |
+| zip_prefixes     | zip_code_prefix          | char(5)           | no       | PK                  | First five digits of a Brazilian postal code (CEP), kept as text         |
+| zip_prefixes     | state_code               | char(2)           | no       | FK to states        | State whose official CEP range contains this prefix                      |
+| customers        | customer_unique_id       | char(32)          | no       | PK                  | Olist id for one real person (one row per customer)                      |
+| sellers          | seller_id                | char(32)          | no       | PK                  | Anonymized Olist seller id                                               |
+| sellers          | zip_code_prefix          | char(5)           | no       | FK to zip_prefixes  | Seller location; the state comes from zip_prefixes                       |
+| sellers          | city                     | varchar(50)       | no       |                     | Seller city as recorded by Olist                                         |
+| categories       | category_name            | varchar(50)       | no       | PK                  | Portuguese category name used by Olist (natural key)                     |
+| categories       | category_name_english    | varchar(50)       | no       |                     | English category name                                                    |
+| products         | product_id               | char(32)          | no       | PK                  | Anonymized Olist product id                                              |
+| products         | category_name            | varchar(50)       | yes      | FK to categories    | Product category; NULL for the 610 uncategorized products                |
+| products         | name_length              | smallint unsigned | yes      |                     | Characters in the product name                                           |
+| products         | description_length       | smallint unsigned | yes      |                     | Characters in the product description                                    |
+| products         | photos_qty               | tinyint unsigned  | yes      |                     | Number of photos on the listing                                          |
+| products         | weight_g                 | int unsigned      | yes      |                     | Package weight in grams                                                  |
+| products         | length_cm                | smallint unsigned | yes      |                     | Package length in cm                                                     |
+| products         | height_cm                | smallint unsigned | yes      |                     | Package height in cm                                                     |
+| products         | width_cm                 | smallint unsigned | yes      |                     | Package width in cm                                                      |
+| orders           | order_id                 | char(32)          | no       | PK                  | Anonymized Olist order id                                                |
+| orders           | customer_unique_id       | char(32)          | no       | FK to customers     | The customer who placed the order                                        |
+| orders           | delivery_zip_code_prefix | char(5)           | no       | FK to zip_prefixes  | Postal prefix of the delivery address; the state comes from zip_prefixes |
+| orders           | delivery_city            | varchar(50)       | no       |                     | Delivery city                                                            |
+| orders           | order_status             | varchar(12)       | no       |                     | One of eight Olist order states, e.g. delivered or canceled              |
+| orders           | purchase_ts              | datetime          | no       |                     | When the customer placed the order                                       |
+| orders           | approved_ts              | datetime          | yes      |                     | When the payment was approved                                            |
+| orders           | carrier_handoff_ts       | datetime          | yes      |                     | When the parcel reached the carrier                                      |
+| orders           | delivered_ts             | datetime          | yes      |                     | When the customer received the parcel                                    |
+| orders           | estimated_delivery_date  | date              | no       |                     | Delivery date promised to the customer at checkout                       |
+| shipments        | order_id                 | char(32)          | no       | PK, FK to orders    | The order this shipment belongs to                                       |
+| shipments        | seller_id                | char(32)          | no       | PK, FK to sellers   | The seller fulfilling this part of the order                             |
+| shipments        | shipping_limit_ts        | datetime          | no       |                     | Deadline for the seller to hand the parcel to the carrier                |
+| order_lines      | order_id                 | char(32)          | no       | PK, FK to shipments | Order of this line; with seller_id it points to the shipment             |
+| order_lines      | seller_id                | char(32)          | no       | PK, FK to shipments | Seller of this line                                                      |
+| order_lines      | product_id               | char(32)          | no       | PK, FK to products  | Product bought                                                           |
+| order_lines      | quantity                 | smallint unsigned | no       |                     | Units of the product in this shipment                                    |
+| order_lines      | unit_price               | decimal(10,2)     | no       |                     | Price per unit in BRL (R$), freight excluded                             |
+| order_lines      | unit_freight             | decimal(10,2)     | no       |                     | Freight per unit in BRL (R$)                                             |
+| payments         | order_id                 | char(32)          | no       | PK, FK to orders    | The order paid for                                                       |
+| payments         | payment_sequential       | tinyint unsigned  | no       | PK                  | Sequence number of the payment within the order                          |
+| payments         | payment_type             | varchar(12)       | no       |                     | credit_card, boleto, voucher, debit_card or not_defined                  |
+| payments         | installments             | tinyint unsigned  | no       |                     | Number of installments chosen                                            |
+| payments         | payment_value            | decimal(10,2)     | no       |                     | Amount paid in BRL (R$)                                                  |
+| reviews          | review_id                | char(32)          | no       | PK                  | Anonymized Olist review id                                               |
+| reviews          | review_score             | tinyint unsigned  | no       |                     | Customer rating from 1 to 5 stars                                        |
+| reviews          | comment_title            | varchar(50)       | yes      |                     | Review title, optional (Portuguese)                                      |
+| reviews          | comment_message          | varchar(255)      | yes      |                     | Review text, optional (Portuguese)                                       |
+| reviews          | created_ts               | datetime          | no       |                     | When the satisfaction survey was sent                                    |
+| reviews          | answered_ts              | datetime          | no       |                     | When the customer answered the survey                                    |
+| order_reviews    | order_id                 | char(32)          | no       | PK, FK to orders    | The order being reviewed                                                 |
+| order_reviews    | review_id                | char(32)          | no       | PK, FK to reviews   | The review that covers the order                                         |
+| order_status_log | log_id                   | bigint unsigned   | no       | PK                  | Surrogate key, one per status change                                     |
+| order_status_log | order_id                 | char(32)          | no       |                     | The order whose status changed                                           |
+| order_status_log | old_status               | varchar(12)       | no       |                     | Status before the change                                                 |
+| order_status_log | new_status               | varchar(12)       | no       |                     | Status after the change                                                  |
+| order_status_log | changed_at               | datetime          | no       |                     | When the change was made                                                 |
+| order_status_log | changed_by               | varchar(288)      | no       |                     | MySQL account that made the change                                       |
++------------------+--------------------------+-------------------+----------+---------------------+--------------------------------------------------------------------------+
++-------------+---------------------------------------------+
+| object_type | object_name                                 |
++-------------+---------------------------------------------+
+| trigger     | trg_orders_handoff_bi                       |
+| trigger     | trg_orders_handoff_bu                       |
+| trigger     | trg_orders_status_log                       |
+| procedure   | sp_delivery_report                          |
+| procedure   | sp_test_operations                          |
+| index       | order_status_log.idx_order_status_log_order |
+| index       | orders.idx_orders_delivered_ts              |
++-------------+---------------------------------------------+

@@ -1,0 +1,4 @@
+# The 75 MB data load script and its zip stay out of the repo
+sql/02_load_data.sql
+sql/02_load_data.zip
+.DS_Store
