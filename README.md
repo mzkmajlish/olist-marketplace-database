@@ -41,6 +41,10 @@ Tested end to end on MySQL Server 8.0.46, starting from the raw Kaggle files. An
 
 Scripts 03, 05 and 06 should match the files in `results` line for line. The one exception is the row estimate on the full table scan EXPLAIN in script 06, which MySQL works out again on every run. Script 06 creates two roles, so run it as root or another account that can CREATE ROLE. It doesn't create any user accounts or passwords. If a long query drops with error 2013 in Workbench, raise Edit > Preferences > SQL Editor > DBMS connection read timeout to 600 seconds.
 
+## Live demo
+
+The three queries we ran live in class are in [`demo/demo_queries.sql`](demo/demo_queries.sql): late delivery against review score, how concentrated sales are among sellers, and the weekly on-time report procedure (`CALL sp_delivery_report`). A 2.5-minute screen recording of the run is in [`demo/olist_query_demo.mp4`](demo/olist_query_demo.mp4). Set the database up as above first, through `06_operations.sql`.
+
 ## What's in here
 
 | Path | What it is |
@@ -55,6 +59,7 @@ Scripts 03, 05 and 06 should match the files in `results` line for line. The one
 | `results/` | Saved output of scripts 03, 05 and 06 |
 | `images/` | Two charts from the slides, used in this README |
 | `docs/` | The written report and the slides |
+| `demo/` | The live-demo queries and a screen recording of the demo |
 
 ## Data
 
