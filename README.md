@@ -61,7 +61,7 @@ The three queries we ran live in class are in [`demo/demo_queries.sql`](demo/dem
 | `sql/06_operations.sql` | Hand-off triggers, the status audit log, the weekly report procedure `sp_delivery_report`, an index checked with EXPLAIN, two roles, five rolled-back tests and the data dictionary |
 | `erd/` | The entity relationship diagram in crow's foot notation, as PNG and SVG |
 | `results/` | Saved output of scripts 03, 05 and 06 |
-| `images/` | Two charts from the slides, used in this README |
+| `images/` | The cover and three slides from the deck, used in this README |
 | `docs/` | The written report and the slides |
 | `demo/` | The live-demo queries and a screen recording of the demo |
 
