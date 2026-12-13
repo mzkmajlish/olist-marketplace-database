@@ -1,5 +1,7 @@
 # Olist marketplace database
 
+![Cover slide: Keeping the delivery promise, with a map of Brazil shaded by the share of deliveries that arrived late in each state](images/cover.png)
+
 A 12-table MySQL database built from Olist's 99,441 public orders (Brazil, 2016 to 2018), and the SQL that answers where Olist should act first. This is the version I built for our final group project in OMIS 3730 (Database Management) at Schulich, Fall 2026.
 
 The short answer is late deliveries. The 6.8% of delivered orders that miss their promised date average 2.27 stars, against 4.29 for orders that arrive on time.
@@ -27,6 +29,8 @@ I picked Olist because the data is real. Every order is time-stamped from purcha
 ![Monthly sales from January 2017 to August 2018](images/sales_by_month.png)
 
 ![Average review score by how many days early or late the order arrived](images/ratings_by_delivery_timing.png)
+
+![Share of deliveries that arrived late in each state: the Northeast and Rio de Janeiro run late, São Paulo is the benchmark](images/late_deliveries_by_state.png)
 
 The [report (PDF)](docs/Olist_Marketplace_Database_Report.pdf) walks through the design, the normalization, the key queries and the recommendations. The [slides (PDF)](docs/Keeping_the_Delivery_Promise_Slides.pdf) are the presentation version.
 
